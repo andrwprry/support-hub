@@ -4,10 +4,13 @@
  */
 import type { CallReader } from "@/connectors/calls/types";
 import type { CrmLookup, CrmReader } from "@/connectors/crm/types";
-import type { HelpDeskReader, HelpDeskWriter } from "@/connectors/helpdesk/types";
+import type { HelpDeskLookup, HelpDeskReader, HelpDeskWriter } from "@/connectors/helpdesk/types";
 import type { KnowledgeBaseReader, KnowledgeBaseWriter } from "@/connectors/kb/types";
 import type { ApplicationReader } from "@/connectors/application/types";
 import { createMockConnectors } from "@/connectors/mock";
+import type { CreateMessage } from "@/ai/llm";
+import { createScriptedModel } from "@/ai/scripted/model";
+import { scriptLibrary } from "@/ai/scripted/scripts";
 import { acmeDataset } from "@/seed/acme";
 import type { MockDataset } from "@/seed/types";
 
@@ -29,6 +32,7 @@ export interface Wiring {
   readers: Readers;
   writers: Writers;
   crmLookup: CrmLookup;
+  helpDeskLookup: HelpDeskLookup;
 }
 
 /**
@@ -45,5 +49,19 @@ export function createWiring(dataset: MockDataset = acmeDataset): Wiring {
     readers: { helpDesk: m.helpDesk, knowledgeBase: m.knowledgeBase, crm: m.crm, calls: m.calls, application: null },
     writers: { helpDesk: m.helpDesk, knowledgeBase: m.knowledgeBase },
     crmLookup: m.crm,
+    helpDeskLookup: m.helpDesk,
   };
+}
+
+/**
+ * Model provider. "mock" (default) plays back scripted investigations: no API key, no cost,
+ * and the UI says the responses are simulated. "anthropic" is wired up when the API is connected,
+ * together with refusal fallbacks and the secondary draft check.
+ */
+export function createModel(): { create: CreateMessage; simulated: boolean } {
+  const provider = process.env.LLM_PROVIDER ?? "mock";
+  if (provider === "mock") return { create: createScriptedModel(scriptLibrary), simulated: true };
+  if (provider === "anthropic")
+    throw new Error("LLM_PROVIDER=anthropic isn't wired up yet. It's added when the Anthropic API is connected; use LLM_PROVIDER=mock until then.");
+  throw new Error(`Unknown LLM_PROVIDER "${provider}". Use "mock".`);
 }

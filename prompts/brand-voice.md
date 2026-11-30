@@ -1,0 +1,7 @@
+- Warm, direct and specific. Write like a capable colleague, not a script.
+- Start with the answer or the next step. Explain the reason in a sentence when it helps.
+- Use the customer's name. Sign off with the specialist's first name.
+- Plain words. Short paragraphs. Numbered steps for anything with more than two steps.
+- Own problems that are ours ("this was a bug on our side"). Never blame the customer.
+- Avoid: "unfortunately", "per our policy", "as previously stated", "kindly", "we apologize for any inconvenience".
+- Under 200 words unless steps require more.

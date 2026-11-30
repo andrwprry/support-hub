@@ -3,6 +3,7 @@ import { FindingId, list } from "./common";
 import { Concept, ConfigurationStatus } from "./application";
 import { Finding, ModelFinding } from "./findings";
 import { GapCandidate } from "./gaps";
+import { Account } from "./records";
 
 export const Outcome = z.enum(["reply_ready", "check_configuration", "needs_clarification", "escalate"]);
 export type Outcome = z.infer<typeof Outcome>;
@@ -85,6 +86,28 @@ export const SourceSearched = z.object({
   calledAt: z.iso.datetime({ offset: true }),
 });
 
+export const DraftFlag = z.object({
+  kind: z.enum([
+    "pricing_or_deal", "commercial_term", "other_customer", "foreign_email", "link_not_allowed",
+    "internal_link", "internal_reference", "brand_voice", "relies_on_inference",
+  ]),
+  /** "block" prevents posting until edited or acknowledged; "warn" is advisory. */
+  severity: z.enum(["block", "warn"]),
+  message: z.string().max(300),
+  excerpt: z.string().max(200).optional(),
+});
+export type DraftFlag = z.infer<typeof DraftFlag>;
+
+/** Header and account panel data, rendered straight from connector records (never from the model). */
+export const InvestigationContext = z.object({
+  ticket: z.object({
+    id: z.string(), subject: z.string(), status: z.string(), priority: z.string(),
+    requesterName: z.string(), createdAt: z.iso.datetime({ offset: true }),
+  }),
+  account: Account.nullable(),
+});
+export type InvestigationContext = z.infer<typeof InvestigationContext>;
+
 /** The stored, rendered investigation result. */
 export const InvestigationResult = z
   .object({
@@ -92,6 +115,9 @@ export const InvestigationResult = z
     findings: list(Finding, 30),
     configuration: ConfigurationBlock,
     sourcesSearched: list(SourceSearched, 100),
+    draftChecks: list(DraftFlag, 50),
+    context: InvestigationContext,
+    simulated: z.boolean(),
   })
   .superRefine((r, ctx) => checkFindingRefs(r, ctx));
 export type InvestigationResult = z.infer<typeof InvestigationResult>;

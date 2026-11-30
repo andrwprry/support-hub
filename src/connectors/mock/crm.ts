@@ -47,4 +47,9 @@ export class MockCrm implements CrmReader, CrmLookup {
     const q = nameOrDomain.trim().toLowerCase();
     return this.ds.accounts.find((a) => a.company.name.toLowerCase() === q || a.company.domain.toLowerCase() === q)?.company ?? null;
   }
+
+  async listCompanies(scope: TenantScope): Promise<Company[]> {
+    assertTenant(this.ds, scope);
+    return this.ds.accounts.map((a) => a.company);
+  }
 }

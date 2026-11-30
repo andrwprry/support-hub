@@ -1,8 +1,8 @@
 import type { SourceRefInput, Ticket, TicketMessage, TicketSummary, ToolResult } from "@/domain";
 import { Ticket as TicketSchema, TicketSummary as TicketSummarySchema } from "@/domain";
 import type { MockDataset } from "@/seed/types";
-import type { TicketScope } from "@/scope/scope";
-import type { HelpDeskReader, HelpDeskWriter } from "../helpdesk/types";
+import type { TenantScope, TicketScope } from "@/scope/scope";
+import type { HelpDeskLookup, HelpDeskReader, HelpDeskWriter } from "../helpdesk/types";
 import { systemClock, type Clock } from "../shared/clock";
 import { redactContactDetails } from "../shared/redact";
 import { NotFoundError, ScopeError, toolResult } from "../shared/result";
@@ -22,7 +22,7 @@ function resolutionOf(t: Ticket): string | undefined {
   return last ? redactContactDetails(last.body) : undefined;
 }
 
-export class MockHelpDesk implements HelpDeskReader, HelpDeskWriter {
+export class MockHelpDesk implements HelpDeskReader, HelpDeskWriter, HelpDeskLookup {
   readonly connector = CONNECTOR;
   readonly notes: { ticketId: string; body: string; at: string }[] = [];
 
@@ -87,5 +87,13 @@ export class MockHelpDesk implements HelpDeskReader, HelpDeskWriter {
     const at = iso(this.clock());
     this.notes.push({ ticketId, body, at });
     return { destination: `mock help desk ticket ${ticketId}`, externalId: `${ticketId}#note-${this.notes.length}`, committedAt: at };
+  }
+
+  async listOpenTickets(scope: TenantScope): Promise<TicketSummary[]> {
+    assertTenant(this.ds, scope);
+    return this.ds.tickets
+      .filter((t) => t.status === "open" || t.status === "pending")
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map((t) => TicketSummarySchema.parse({ id: t.id, subject: t.subject, status: t.status, productArea: t.productArea, tags: t.tags, updatedAt: t.updatedAt }));
   }
 }
