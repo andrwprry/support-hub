@@ -12,11 +12,10 @@ Review complete (all 3 stages approved). Phase 0, step 1: seed story out for rev
 - Phase 0, step 1: `docs/seed-story.md` written, awaiting review.
 
 ## Next
-- Push to `andrwprry/support-hub` once GitHub access is linked.
 - Phase 0: foundations, then 0b: seed data.
 
 ## Open decisions
 - Seed story review (domain, realism, missing demo elements).
 
 ## Known issues
-- Committed locally only; push blocked until GitHub account is linked to Claude.
+- None (no code).
