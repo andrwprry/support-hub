@@ -8,7 +8,7 @@ import type { HelpDeskReader, HelpDeskWriter } from "@/connectors/helpdesk/types
 import type { KnowledgeBaseReader, KnowledgeBaseWriter } from "@/connectors/kb/types";
 import type { ApplicationReader } from "@/connectors/application/types";
 import { createMockConnectors } from "@/connectors/mock";
-import { fixtures } from "@/seed/fixtures";
+import { acmeDataset } from "@/seed/acme";
 import type { MockDataset } from "@/seed/types";
 
 export interface Readers {
@@ -32,10 +32,10 @@ export interface Wiring {
 }
 
 /**
- * Only "mock" adapters exist so far. The demo dataset (Acme Field Ops) replaces the
- * test fixtures in Phase 0b; real adapters are added per design partner.
+ * Only "mock" adapters exist so far, backed by the Acme Field Ops demo dataset.
+ * Real adapters are added per design partner.
  */
-export function createWiring(dataset: MockDataset = fixtures): Wiring {
+export function createWiring(dataset: MockDataset = acmeDataset): Wiring {
   for (const key of ["HELPDESK_ADAPTER", "KB_ADAPTER", "CRM_ADAPTER", "CALLS_ADAPTER"]) {
     const v = process.env[key] ?? "mock";
     if (v !== "mock") throw new Error(`${key}=${v} is not available yet; only "mock" adapters exist.`);

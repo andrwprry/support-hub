@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-Phase 0 (foundations) **done**. Next: Phase 0b (Acme Field Ops seed data).
+Phases 0 and 0b **done**. Next: the scripted model (so we can build without the Anthropic API), then Phase 1 (Investigator).
 
 ## Done
 - Strategy review, Stages 1–3: `docs/review-*.md`, all approved.
@@ -19,9 +19,15 @@ Phase 0 (foundations) **done**. Next: Phase 0b (Acme Field Ops seed data).
   - Composition root `src/config/wiring.ts`.
 - Checks: `npm run check` passes (64 tests); `next build` passes; the smoke script reaches every mock Reader; migration runs.
 
+- **Phase 0b: Acme Field Ops seed** (`src/seed/acme`), now the default dataset in `createWiring`
+  - 5 accounts with deals and CRM notes, 19 articles (2 internal, 3 changelog entries), 35 tickets (20 resolved), 10 call transcripts.
+  - All five planted gaps, three feature requests, five commitments, two injection attempts and six configuration scenarios are listed in `scenarios.ts`, with 30 tests proving every id and quote exists.
+  - The mock application's configuration data for scenarios C1–C6 is deferred to Phase 3 (its shape depends on the REST/MCP mapping).
+
 ## Next
-- Phase 0b: Acme Field Ops seed (~30 tickets, ~15 articles, 5 accounts, ~10 transcripts, changelog), wired into `createWiring`.
-- Phase 1: Investigator (prefetch, scoped tools, source registry, agent loop, citation resolution, draft guardrails, results UI). Needs an Anthropic API key, which I'll request via the secure credential form.
+- **Scripted model** (`LLM_PROVIDER=mock`, the default). It plays back realistic tool calls and results per demo ticket, including deliberate misbehavior to exercise the guardrails. You chose not to connect the Anthropic API yet. The UI will show a "Simulated responses" label while it's on.
+- Phase 1: Investigator (prefetch, scoped tools, source registry, agent loop, citation resolution, draft guardrails, results UI).
+- When the API is connected: prompt tuning and real evaluation runs.
 
 ## Decisions taken in Phase 0 (flag if you disagree)
 - **Models:** `claude-opus-5-5` for investigation and drafting (effort `high`); `claude-haiku-5-5` for the small checks and gap merging (effort `low`), per strategy §13. All set in config.
