@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Theme tokens. Components use these, never raw colors, so light/dark stays consistent. */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --text: #1c1c1a;
+  --muted: #62625c;
+  --border: #deded8;
+  --accent: #2f5d50;
+  --accent-text: #ffffff;
+  /* Evidence labels: never rely on color alone (icons + borders carry meaning too). */
+  --retrieved: #2f5d50;
+  --inferred: #8a5a00;
+  --warning: #a4372a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614;
+    --surface: #1f1f1c;
+    --text: #ecece6;
+    --muted: #a3a39b;
+    --border: #3a3a35;
+    --accent: #7fb8a6;
+    --accent-text: #10201b;
+    --retrieved: #7fb8a6;
+    --inferred: #e0b35a;
+    --warning: #f08a7a;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #161614;
+  --surface: #1f1f1c;
+  --text: #ecece6;
+  --muted: #a3a39b;
+  --border: #3a3a35;
+  --accent: #7fb8a6;
+  --accent-text: #10201b;
+  --retrieved: #7fb8a6;
+  --inferred: #e0b35a;
+  --warning: #f08a7a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-retrieved: var(--retrieved);
+  --color-inferred: var(--inferred);
+  --color-warning: var(--warning);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}

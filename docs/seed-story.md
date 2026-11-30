@@ -107,3 +107,9 @@ More injection cases (in a KB article, a configuration value, an MCP description
 1. Does the product domain (field-service scheduling) work for your demo audience, or would one closer to what your target buyers sell land better?
 2. Are any of the tickets or commitments unrealistic compared with what you've seen in support?
 3. Is anything missing that a support lead would expect to see in a demo?
+
+---
+
+## Approval (2026-11-30)
+
+Approved as written. **The product is not limited to field service.** Acme Field Ops is only the demo world. No domain-specific assumptions go into code, prompts or schemas; anything Acme-specific lives in seed data and mapping config.
