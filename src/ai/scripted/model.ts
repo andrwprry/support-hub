@@ -18,8 +18,12 @@ export interface ScriptContext {
    * A trailing "*" matches by prefix, e.g. src("ticket_message:AFO-1202#*").
    */
   src: (key: string) => string;
+  /** Registry id of the source whose key starts with `prefix` and whose text contains `quote`. */
+  srcWith: (prefix: string, quote: string) => string;
+  /** Script key: the ticket id for investigations, e.g. "draft:G1" for article drafts. */
   ticketId: string;
   subject: string;
+  firstMessage: string;
 }
 
 export type ToolCall = { name: string; input: Record<string, unknown> };
@@ -28,13 +32,31 @@ export type ScriptStep =
   | { say?: string; submit: (c: ScriptContext) => unknown };
 
 export type Script = ScriptStep[];
-export type ScriptLibrary = { scripts: Record<string, Script>; fallback: (ticketId: string) => Script };
+export type ScriptLibrary = {
+  scripts: Record<string, Script>;
+  fallback: (key: string) => Script;
+  /** Picks the script key from the first user message. Defaults to the ticket in an investigation. */
+  keyOf?: (firstMessage: string) => string | undefined;
+};
+
+const ticketKey = (text: string) => /\[S\d+ ticket:([^\]]+)\]/.exec(text)?.[1];
 
 function textOf(m: Anthropic.MessageParam): string {
   if (typeof m.content === "string") return m.content;
   return m.content
     .map((b) => (b.type === "text" ? b.text : b.type === "tool_result" ? (typeof b.content === "string" ? b.content : JSON.stringify(b.content)) : ""))
     .join("\n");
+}
+
+/** Every "[S3 kind:id] title\ntext" block the model has been shown. */
+function sourceBlocks(messages: Anthropic.MessageParam[]): { id: string; key: string; text: string }[] {
+  const out: { id: string; key: string; text: string }[] = [];
+  for (const m of messages.filter((x) => x.role === "user")) {
+    const text = textOf(m);
+    const re = /\[(S\d+) ([a-z_]+:[^\]]+)\][^\n]*\n([\s\S]*?)(?=\n\n\[S\d+ |$)/g;
+    for (const b of text.matchAll(re)) out.push({ id: b[1]!, key: b[2]!, text: b[3]! });
+  }
+  return out;
 }
 
 function sourceIndex(messages: Anthropic.MessageParam[]): Map<string, string> {
@@ -47,17 +69,25 @@ function sourceIndex(messages: Anthropic.MessageParam[]): Map<string, string> {
 export function createScriptedModel(library: ScriptLibrary, opts: { variant?: string } = {}): CreateMessage {
   return async (params) => {
     const first = params.messages[0];
-    const ticketId = first ? /\[S\d+ ticket:([^\]]+)\]/.exec(textOf(first))?.[1] : undefined;
-    if (!ticketId) throw new Error("Scripted model: no ticket found in the first message.");
+    const firstText = first ? textOf(first) : "";
+    const ticketId = (library.keyOf ?? ticketKey)(firstText);
+    if (!ticketId) throw new Error("Scripted model: couldn't tell which script to play from the first message.");
     const script = (opts.variant && library.scripts[`${ticketId}#${opts.variant}`]) || library.scripts[ticketId] || library.fallback(ticketId);
 
     const turn = params.messages.filter((m) => m.role === "assistant").length;
     const step = script[Math.min(turn, script.length - 1)]!;
     const index = sourceIndex(params.messages);
-    const subject = /\[S\d+ ticket:[^\]]+\] Ticket [^:]+: (.+?) \(/.exec(textOf(first!))?.[1] ?? ticketId;
+    const subject = /\[S\d+ ticket:[^\]]+\] Ticket [^:]+: (.+?) \(/.exec(firstText)?.[1] ?? ticketId;
+    const blocks = sourceBlocks(params.messages);
     const ctx: ScriptContext = {
       ticketId,
       subject,
+      firstMessage: firstText,
+      srcWith: (prefix, quote) => {
+        const hit = blocks.find((b) => b.key.startsWith(prefix) && b.text.includes(quote));
+        if (!hit) throw new Error(`Scripted model: no fetched source ${prefix}* contains "${quote}".`);
+        return hit.id;
+      },
       src: (key) => {
         const id = key.endsWith("*")
           ? [...index.entries()].find(([k]) => k.startsWith(key.slice(0, -1)))?.[1]
@@ -69,7 +99,8 @@ export function createScriptedModel(library: ScriptLibrary, opts: { variant?: st
 
     const content: Anthropic.ContentBlock[] = [];
     if (step.say) content.push({ type: "text", text: step.say, citations: null } as Anthropic.TextBlock);
-    const calls: ToolCall[] = "tools" in step ? (typeof step.tools === "function" ? step.tools(ctx) : step.tools) : [{ name: "submit_investigation", input: step.submit(ctx) as Record<string, unknown> }];
+    const submitName = params.tools?.some((t) => "name" in t && t.name === "submit_article") ? "submit_article" : "submit_investigation";
+    const calls: ToolCall[] = "tools" in step ? (typeof step.tools === "function" ? step.tools(ctx) : step.tools) : [{ name: submitName, input: step.submit(ctx) as Record<string, unknown> }];
     calls.forEach((c, i) => content.push({ type: "tool_use", id: `toolu_scripted_${turn}_${i}`, name: c.name, input: c.input } as Anthropic.ToolUseBlock));
 
     return {

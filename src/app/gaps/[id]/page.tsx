@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { listDraftsForGap, runStoredDraft, startDraftForGap } from "@/services/articles";
 import { accountNames, getGap, mergeGaps, relatedArticles, setGapStatus } from "@/services/gaps";
 import { relativeTime, shortDate } from "@/ui/format";
 import { GAP_TYPE_LABEL, SeverityBadge } from "@/ui/gaps/labels";
@@ -22,6 +24,15 @@ async function merge(formData: FormData) {
   redirect(`/gaps/${target}`);
 }
 
+async function generateDraft(formData: FormData) {
+  "use server";
+  const id = startDraftForGap(String(formData.get("gapId")));
+  after(() => runStoredDraft(id));
+  redirect(`/articles/${id}`);
+}
+
+const DRAFT_STATUS = { drafting: "drafting", failed: "failed", draft: "in review", approved: "approved", published: "sent to help center" } as const;
+
 const ORIGIN_LABEL = { investigation: "Investigation", history: "Demo history", manual: "Added manually" } as const;
 
 export default async function GapPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,6 +42,7 @@ export default async function GapPage({ params }: { params: Promise<{ id: string
   const { gap, summary, links, suggestions } = data;
   const [articles, names] = await Promise.all([relatedArticles(gap.relatedArticleIds), accountNames()]);
   const isDocs = gap.type !== "product_gap";
+  const drafts = isDocs ? listDraftsForGap(gap.id) : [];
 
   return (
     <div className="space-y-4">
@@ -83,7 +95,23 @@ export default async function GapPage({ params }: { params: Promise<{ id: string
           {isDocs && (
             <section className="rounded-lg border border-border bg-surface p-4">
               <h2 className="text-sm font-semibold">Fix it</h2>
-              <p className="mt-1 text-sm text-muted">Generate an article draft grounded in how these tickets were resolved. Article drafting arrives with the next part of this phase.</p>
+              <p className="mt-1 text-sm text-muted">
+                Draft {gap.type === "missing" ? "a new article" : "a corrected version of the article"} from how these tickets were resolved. Every claim is checked against its source, and nothing reaches the help center until you approve it.
+              </p>
+              <form action={generateDraft} className="mt-3">
+                <input type="hidden" name="gapId" value={gap.id} />
+                <button className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-text">Generate article draft</button>
+              </form>
+              {drafts.length > 0 && (
+                <ul className="mt-3 space-y-1 text-sm">
+                  {drafts.map((d) => (
+                    <li key={d.id}>
+                      <Link href={`/articles/${d.id}`} className="underline decoration-dotted">{d.mode === "edit" ? "Edit" : "New article"}</Link>
+                      <span className="text-xs text-muted"> · {DRAFT_STATUS[d.status]} · {relativeTime(d.createdAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           )}
 

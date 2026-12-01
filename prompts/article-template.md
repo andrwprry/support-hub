@@ -1,0 +1,5 @@
+- Title: what the reader wants to do or understand, in their words ("Why an Automation stops running…", "Connecting LedgerLine").
+- One or two sentences on what this article covers and when it applies.
+- A short explanation of how it works, if the reader needs it to fix the problem.
+- Numbered steps for anything the reader has to do. One action per step. Use the exact menu path.
+- A note for anything that's easy to get wrong.

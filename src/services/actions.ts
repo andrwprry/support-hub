@@ -2,7 +2,7 @@
 import { desc, eq } from "drizzle-orm";
 import { DEV_TENANT_ID } from "@/config/app";
 import { TENANT_SETTINGS } from "@/config/tenant";
-import { ActionError, commitNotePreview, createNotePreview } from "@/actions/confirmed-writes";
+import { ActionError, commitPreview, createNotePreview } from "@/actions/confirmed-writes";
 import { actionLog, actionPreviews } from "@/db/schema";
 import { checkDraft } from "@/guardrails/draft";
 import { getInvestigation, recordFirstAction } from "./investigations";
@@ -38,7 +38,7 @@ export async function previewPrivateNote(i: { investigationId: string; body: str
 
 export async function commitPrivateNote(i: { previewId: string; acknowledgeFlags: boolean; userId: string }) {
   const rt = runtime();
-  const res = await commitNotePreview(rt.db, rt.wiring.writers.helpDesk, { tenantId: DEV_TENANT_ID, userId: i.userId, previewId: i.previewId, acknowledgeFlags: i.acknowledgeFlags });
+  const res = await commitPreview(rt.db, rt.wiring.writers, { tenantId: DEV_TENANT_ID, userId: i.userId, previewId: i.previewId, acknowledgeFlags: i.acknowledgeFlags });
   const preview = rt.db.select({ investigationId: actionPreviews.investigationId }).from(actionPreviews).where(eq(actionPreviews.id, i.previewId)).get();
   if (preview?.investigationId) recordFirstAction(preview.investigationId, "posted_note");
   return res;

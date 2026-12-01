@@ -8,9 +8,25 @@ import type { CitationStatus, Confidence, Finding, ModelFinding, SourceRef } fro
 import type { SourceRegistry } from "@/scope/registry";
 import { containsQuote } from "./normalize";
 
-export function resolveFindings(findings: ModelFinding[], registry: SourceRegistry): Finding[] {
+interface Evidence {
+  id: string;
+  evidenceType: "retrieved" | "inferred";
+  sourceIds: string[];
+  quote?: string;
+  basedOn: string[];
+}
+
+export type Resolved<T extends Evidence> = T & {
+  sources: SourceRef[];
+  citationStatus: CitationStatus;
+  originalEvidenceType: T["evidenceType"];
+  retrievedAt: string | null;
+};
+
+/** Resolves findings or article claims: same rules for both. */
+export function resolveEvidence<T extends Evidence>(items: T[], registry: SourceRegistry): Resolved<T>[] {
   const seen = new Set<string>();
-  return findings.map((f) => {
+  return items.map((f) => {
     const valid = f.sourceIds.filter((id) => registry.get(id));
     const dropped = valid.length < f.sourceIds.length;
     const sources = valid.map((id) => registry.get(id)!) as SourceRef[];
@@ -39,6 +55,10 @@ export function resolveFindings(findings: ModelFinding[], registry: SourceRegist
       originalEvidenceType: f.evidenceType, retrievedAt: times[0] ?? null,
     };
   });
+}
+
+export function resolveFindings(findings: ModelFinding[], registry: SourceRegistry): Finding[] {
+  return resolveEvidence(findings, registry);
 }
 
 /** Lowers the model's confidence when the evidence doesn't support it. Never raises it. */

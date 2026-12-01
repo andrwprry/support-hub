@@ -25,4 +25,6 @@ export const TOOL_LABEL: Record<string, string> = {
   get_article: "Read article",
   list_calls: "Listed calls",
   search_call_transcripts: "Searched call transcripts",
+  "prefetch:get_article": "Read article",
+  read_linked_ticket: "Read ticket",
 };

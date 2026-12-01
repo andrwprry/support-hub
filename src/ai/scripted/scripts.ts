@@ -4,6 +4,7 @@
  * Quotes are copied exactly from the seed data; the citation checks verify them on every run.
  */
 import type { ModelFinding } from "@/domain";
+import { draftingFallback, draftingKey, draftingScripts } from "./drafting-scripts";
 import { output, type Script, type ScriptContext, type ScriptLibrary } from "./model";
 
 const HC = "https://help.acmefieldops.example/articles";
@@ -253,8 +254,10 @@ const fallback = (ticketId: string): Script => [
 ];
 
 export const scriptLibrary: ScriptLibrary = {
-  fallback,
+  keyOf: (first) => draftingKey(first) ?? /\[S\d+ ticket:([^\]]+)\]/.exec(first)?.[1],
+  fallback: (key) => (key.startsWith("draft:") ? draftingFallback() : fallback(key)),
   scripts: {
+    ...draftingScripts,
     "AFO-1201": [ssoSearch, ssoRead, { submit: (c) => ssoResult(c) }],
     "AFO-1202": automationScript,
     "AFO-1203": [...ledgerSteps, { submit: (c) => ledgerResult(c, ledgerDraft) }],
