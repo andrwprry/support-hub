@@ -1,6 +1,8 @@
-# [Name]: Support Intelligence Platform
+# ATLAS by Scoop
 
-An investigation workspace for B2B SaaS support teams. *Better tools. Better support. More human.*
+Ticket investigation and support intelligence for the Scoop support team, built to replace the ATLAS prototype and to grow into a product. *Better tools. Better support. More human.*
+
+UI follows the Scoop Design System tokens (light and dark) in `src/app/globals.css`.
 
 Product direction and review: `docs/` (start with `docs/strategy-v2.md`, then `docs/review-*.md`). Status: `PROGRESS.md`.
 

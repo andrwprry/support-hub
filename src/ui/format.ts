@@ -13,9 +13,11 @@ export const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undef
 export const OUTCOME_LABEL: Record<string, string> = {
   reply_ready: "Reply ready",
   check_configuration: "Check configuration",
-  needs_clarification: "Needs clarification",
-  escalate: "Escalate",
+  needs_clarification: "Clarification needed",
+  escalate: "Escalation recommended",
 };
+
+export const CONFIDENCE_LABEL: Record<string, string> = { high: "High", medium: "Moderate", low: "Low" };
 
 export const TOOL_LABEL: Record<string, string> = {
   "prefetch:get_ticket": "Read the ticket",

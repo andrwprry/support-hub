@@ -1,3 +1,4 @@
+import { Tag } from "../Tag";
 import type { GapType, Severity } from "@/domain";
 
 export const GAP_TYPE_LABEL: Record<GapType, string> = {
@@ -9,6 +10,5 @@ export const GAP_TYPE_LABEL: Record<GapType, string> = {
 };
 
 export function SeverityBadge({ severity }: { severity: Severity }) {
-  const cls = severity === "high" ? "border-warning text-warning" : severity === "medium" ? "border-inferred text-inferred" : "border-border text-muted";
-  return <span className={`inline-block rounded border px-1.5 py-0.5 text-xs capitalize ${cls}`}>{severity}</span>;
+  return <Tag tone={severity === "high" ? "red" : severity === "medium" ? "orange" : "gray"} className="capitalize">{severity}</Tag>;
 }

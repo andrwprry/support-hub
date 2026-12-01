@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { DraftFlag, Finding } from "@/domain";
 import { IconWarn } from "./icons";
 import { PostNote } from "./PostNote";
+import { btn } from "../buttons";
 
 export function DraftPanel({ investigationId, draft, flags, findings }: {
   investigationId: string;
@@ -24,9 +25,9 @@ export function DraftPanel({ investigationId, draft, flags, findings }: {
   }
 
   return (
-    <section aria-labelledby="draft-h" className="rounded-lg border border-border bg-surface p-4">
+    <section aria-labelledby="draft-h" className="rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="draft-h" className="font-semibold">Customer draft</h2>
+        <h3 id="draft-h" className="text-sm font-semibold">Suggested reply</h3>
         <span className="text-xs text-muted">Not sent. You review, edit and send it.</span>
       </div>
       {flags.length > 0 ? (
@@ -43,7 +44,7 @@ export function DraftPanel({ investigationId, draft, flags, findings }: {
       )}
       <label htmlFor="draft-body" className="sr-only">Draft</label>
       <textarea id="draft-body" value={body} onChange={(e) => setBody(e.target.value)} rows={Math.min(24, body.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 80)), 0) + 1)}
-        className="mt-3 w-full rounded-md border border-border bg-bg p-3 text-sm leading-relaxed" />
+        className="mt-3 w-full rounded-md border border-border bg-surface p-3 text-sm leading-relaxed" />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted">
           Relies on {draft.reliesOn.map((id) => {
@@ -54,7 +55,7 @@ export function DraftPanel({ investigationId, draft, flags, findings }: {
         </p>
         <div className="flex items-center gap-2">
           {blocking.length > 0 && <span className="text-xs text-warning">Fix {blocking.length} flagged issue{blocking.length > 1 ? "s" : ""} before sending</span>}
-          <button type="button" onClick={copy} className="rounded-md border border-border px-3 py-1.5 text-sm hover:border-accent">
+          <button type="button" onClick={copy} className={btn("secondary")}>
             {copied ? "Copied" : "Copy draft"}
           </button>
         </div>

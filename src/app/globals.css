@@ -1,63 +1,158 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&display=swap");
 @import "tailwindcss";
 
-/* Theme tokens. Components use these, never raw colors, so light/dark stays consistent. */
+/*
+ * Scoop Design System tokens (light), as used by ATLAS.
+ * Components use the semantic tokens at the bottom of this block, never raw palette values.
+ */
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --text: #1c1c1a;
-  --muted: #62625c;
-  --border: #deded8;
-  --accent: #2f5d50;
-  --accent-text: #ffffff;
-  /* Evidence labels: never rely on color alone (icons + borders carry meaning too). */
-  --retrieved: #2f5d50;
-  --inferred: #8a5a00;
-  --warning: #a4372a;
+  --primary-250: #0049a0; --primary-200: #0659bd; --primary-150: #1271e3; --primary-100: #1a7ef6;
+  --primary-80: #4097ff; --primary-60: #66acff; --primary-30: #bedcff; --primary-20: #d6e9ff;
+  --primary-10: #e4f1ff; --primary-5: #f0f7ff;
+  --gray-200: #1d1d1e; --gray-150: #2d2d2f; --gray-100: #494b52; --gray-80: #5d5f66; --gray-60: #797e87;
+  --gray-50: #a2a6ae; --gray-40: #c2c6cd; --gray-35: #d6dae1; --gray-30: #e1e4e9; --gray-25: #ebebed;
+  --gray-20: #f1f1f1; --gray-15: #f5f5f5; --gray-10: #f8f8f8; --gray-5: #fcfcfc; --gray-0: #ffffff;
+  --success-150: #1b8501; --success-100: #25a306; --success-20: #bbf4ad; --success-10: #e5ffdf; --success-5: #efffec;
+  --warning-150: #bd5001; --warning-100: #dc6107; --warning-20: #ffcfac; --warning-10: #ffe8db; --warning-5: #fff2e9;
+  --alert-150: #ae001f; --alert-100: #ca0d19; --alert-20: #ffc1c1; --alert-10: #ffe9e9; --alert-5: #fff4f4;
+
+  --bg-base: var(--gray-0);
+  --bg-subtle: var(--gray-10);
+  --bg-hover: var(--gray-20);
+  --bg-elevated: var(--gray-0);
+  --fg-strong: var(--gray-200);
+  --fg-muted: var(--gray-100);
+  --fg-subtle: var(--gray-60);
+  --border-default: var(--gray-30);
+  --border-subtle: var(--gray-25);
+  --focus-ring-primary: 0 0 0 4px rgba(26, 126, 246, 0.2);
+  --shadow-modal: 0 -5px 12px 0 rgba(0, 0, 0, 0.05), 0 12px 24px 0 rgba(0, 0, 0, 0.1), 0 24px 48px 0 rgba(0, 0, 0, 0.06);
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-meta: "Lato", "Inter", system-ui, sans-serif;
+
+  /* ATLAS mark */
+  --mark-1: #0659bd;
+  --mark-2: #1a7ef6;
+  --mark-3: #66acff;
+  color-scheme: light;
 }
 
+/* Scoop dark palette. Applies when the system is dark unless the user picked light, or when they picked dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #161614;
-    --surface: #1f1f1c;
-    --text: #ecece6;
-    --muted: #a3a39b;
-    --border: #3a3a35;
-    --accent: #7fb8a6;
-    --accent-text: #10201b;
-    --retrieved: #7fb8a6;
-    --inferred: #e0b35a;
-    --warning: #f08a7a;
+    --gray-0: #1a1b1f; --gray-5: #1e2024; --gray-10: #121316; --gray-15: #23252b; --gray-20: #2a2c33;
+    --gray-25: #30333a; --gray-30: #3a3d45; --gray-35: #454851; --gray-40: #555963; --gray-50: #7d828c;
+    --gray-60: #959ba5; --gray-80: #b1b5bd; --gray-100: #c3c7ce; --gray-150: #e1e3e7; --gray-200: #f4f5f7;
+    --primary-5: #0f1d31; --primary-10: #13253f; --primary-20: #193153; --primary-30: #244679; --primary-60: #5f97e2;
+    --primary-80: #4e9bff; --primary-100: #3d8eff; --primary-150: #64a6ff; --primary-200: #93c1ff; --primary-250: #b8d7ff;
+    --success-5: #0d2010; --success-10: #102812; --success-20: #1b431c; --success-100: #45bd27; --success-150: #7dd664;
+    --warning-5: #29170a; --warning-10: #331c0b; --warning-20: #523012; --warning-100: #f2843b; --warning-150: #ffa660;
+    --alert-5: #2a0f13; --alert-10: #351318; --alert-20: #561d24; --alert-100: #ff5c66; --alert-150: #ff8f95;
+    --bg-elevated: #202227;
+    --focus-ring-primary: 0 0 0 4px rgba(61, 142, 255, 0.3);
+    --shadow-modal: 0 12px 32px 0 rgba(0, 0, 0, 0.6);
+    --mark-1: #2b6fd6; --mark-2: #4e9bff; --mark-3: #93c1ff;
+    color-scheme: dark;
   }
 }
-
 :root[data-theme="dark"] {
-  --bg: #161614;
-  --surface: #1f1f1c;
-  --text: #ecece6;
-  --muted: #a3a39b;
-  --border: #3a3a35;
-  --accent: #7fb8a6;
-  --accent-text: #10201b;
-  --retrieved: #7fb8a6;
-  --inferred: #e0b35a;
-  --warning: #f08a7a;
+  --gray-0: #1a1b1f; --gray-5: #1e2024; --gray-10: #121316; --gray-15: #23252b; --gray-20: #2a2c33;
+  --gray-25: #30333a; --gray-30: #3a3d45; --gray-35: #454851; --gray-40: #555963; --gray-50: #7d828c;
+  --gray-60: #959ba5; --gray-80: #b1b5bd; --gray-100: #c3c7ce; --gray-150: #e1e3e7; --gray-200: #f4f5f7;
+  --primary-5: #0f1d31; --primary-10: #13253f; --primary-20: #193153; --primary-30: #244679; --primary-60: #5f97e2;
+  --primary-80: #4e9bff; --primary-100: #3d8eff; --primary-150: #64a6ff; --primary-200: #93c1ff; --primary-250: #b8d7ff;
+  --success-5: #0d2010; --success-10: #102812; --success-20: #1b431c; --success-100: #45bd27; --success-150: #7dd664;
+  --warning-5: #29170a; --warning-10: #331c0b; --warning-20: #523012; --warning-100: #f2843b; --warning-150: #ffa660;
+  --alert-5: #2a0f13; --alert-10: #351318; --alert-20: #561d24; --alert-100: #ff5c66; --alert-150: #ff8f95;
+  --bg-elevated: #202227;
+  --focus-ring-primary: 0 0 0 4px rgba(61, 142, 255, 0.3);
+  --shadow-modal: 0 12px 32px 0 rgba(0, 0, 0, 0.6);
+  --mark-1: #2b6fd6; --mark-2: #4e9bff; --mark-3: #93c1ff;
+  color-scheme: dark;
 }
 
+/* Semantic names used by components (Tailwind: bg-surface, text-muted, border-border, ...). */
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-  --color-accent-text: var(--accent-text);
-  --color-retrieved: var(--retrieved);
-  --color-inferred: var(--inferred);
-  --color-warning: var(--warning);
+  --color-bg: var(--bg-subtle);
+  --color-surface: var(--bg-base);
+  --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
+  --color-text: var(--fg-strong);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-border: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+  --color-accent: var(--primary-100);
+  --color-accent-hover: var(--primary-150);
+  --color-accent-strong: var(--primary-200);
+  --color-accent-soft: var(--primary-10);
+  --color-accent-text: #ffffff;
+  --color-link: var(--primary-150);
+  /* Evidence: From source = success tones, AI interpretation = warning tones, problems = alert tones. Never colour alone. */
+  --color-retrieved: var(--success-150);
+  --color-retrieved-soft: var(--success-10);
+  --color-inferred: var(--warning-150);
+  --color-inferred-soft: var(--warning-10);
+  --color-warning: var(--alert-100);
+  --color-warning-soft: var(--alert-10);
+  --font-sans: var(--font-sans);
+  --font-meta: var(--font-meta);
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
+html {
+  background: var(--bg-base);
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg-base);
+  color: var(--fg-strong);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Scoop "label/meta" style: small uppercase Lato. */
+.meta {
+  font: 700 12px/16px var(--font-meta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+:where(input, textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--primary-100);
+  box-shadow: var(--focus-ring-primary);
+}
+
+:where(button, a, summary):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-primary);
+  border-radius: 6px;
+}
+
+.atlas-mark .am-1 { fill: var(--mark-1); }
+.atlas-mark .am-2 { fill: var(--mark-2); }
+.atlas-mark .am-3 { stroke: var(--mark-3); }
+
+.logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-light { display: none; }
+  :root:not([data-theme="light"]) .logo-dark { display: block; }
+}
+:root[data-theme="dark"] .logo-light { display: none; }
+:root[data-theme="dark"] .logo-dark { display: block; }
+
+/* Theme toggle shows a sun in dark mode and a moon in light mode. */
+.theme-icon-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-dark { display: block; }
+  :root:not([data-theme="light"]) .theme-icon-light { display: none; }
+}
+:root[data-theme="dark"] .theme-icon-dark { display: block; }
+:root[data-theme="dark"] .theme-icon-light { display: none; }

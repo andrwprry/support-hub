@@ -17,33 +17,33 @@ export default async function GapsPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <h1 className="text-lg font-semibold">{kind === "docs" ? "Documentation gaps" : "Feature requests"}</h1>
+      <section className="rounded-xl border border-border bg-surface p-5">
+        <h1 className="text-2xl font-semibold leading-8">{kind === "docs" ? "Documentation gaps" : "Feature requests"}</h1>
         <p className="mt-1 text-sm text-muted">
           Found in real support activity: every investigation proposes gaps, and matching ones are merged. Ranked by impact: tickets, distinct customers and severity.
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Gap type" className="flex gap-1">
+          <nav aria-label="Gap type" className="flex border-b border-border">
             {[["docs", "Documentation"], ["product", "Feature requests"]].map(([k, label]) => (
               <Link key={k} href={href(k!, status)} aria-current={kind === k ? "page" : undefined}
-                className={`rounded-md px-3 py-1.5 text-sm ${kind === k ? "bg-accent text-accent-text" : "border border-border text-muted hover:text-text"}`}>{label}</Link>
+                className={`-mb-px border-b-2 px-3.5 py-2 text-sm ${kind === k ? "border-accent font-bold text-text" : "border-transparent font-medium text-muted hover:text-text"}`}>{label}</Link>
             ))}
           </nav>
           <nav aria-label="Status" className="flex flex-wrap gap-1 text-sm">
             {STATUSES.map((s) => (
               <Link key={s} href={href(kind, s)} aria-current={status === s ? "page" : undefined}
-                className={`rounded-md px-2.5 py-1 capitalize ${status === s ? "border border-accent text-text" : "text-muted hover:text-text"}`}>{s}</Link>
+                className={`inline-flex h-6 items-center rounded-full border px-2 text-xs font-medium capitalize ${status === s ? "border-accent/40 bg-accent-soft text-accent-strong" : "border-border text-muted hover:text-text"}`}>{s}</Link>
             ))}
           </nav>
         </div>
       </section>
 
       {gaps.length === 0 ? (
-        <section className="rounded-lg border border-border bg-surface p-5 text-sm text-muted">
+        <section className="rounded-xl border border-border bg-surface p-5 text-sm text-muted">
           Nothing here yet. Gaps appear as investigations find them. For the demo, load the history with <code>npm run demo:seed</code>.
         </section>
       ) : (
-        <section className="overflow-hidden rounded-lg border border-border bg-surface">
+        <section className="overflow-hidden rounded-xl border border-border bg-surface">
           <table className="w-full text-sm">
             <thead className="hidden border-b border-border text-left text-xs uppercase tracking-wide text-muted sm:table-header-group">
               <tr>
@@ -59,7 +59,7 @@ export default async function GapsPage({ searchParams }: { searchParams: Promise
               {gaps.map((g) => (
                 <tr key={g.id} className="block px-4 py-3 sm:table-row sm:p-0">
                   <td className="block sm:table-cell sm:px-4 sm:py-3">
-                    <Link href={`/gaps/${g.id}`} className="font-medium hover:text-accent">{g.title}</Link>
+                    <Link href={`/gaps/${g.id}`} className="font-medium hover:text-link">{g.title}</Link>
                     <div className="mt-0.5 text-xs text-muted">
                       {GAP_TYPE_LABEL[g.type]}{g.productArea && ` · ${g.productArea}`}
                       {g.newSinceStatusChange > 0 && <span className="text-warning"> · {g.newSinceStatusChange} new since {g.status}</span>}

@@ -26,18 +26,18 @@ export function Feedback({ investigationId }: { investigationId: string }) {
 
   if (state === "saved")
     return (
-      <section className="rounded-lg border border-border bg-surface p-4 text-sm">
+      <section className="rounded-lg bg-bg p-3 text-sm">
         Thanks.{helpful === false && comment ? " Your comment will guide future investigations (Settings > Guidance)." : ""}
       </section>
     );
 
   return (
-    <section aria-labelledby="fb-h" className="rounded-lg border border-border bg-surface p-4">
-      <h2 id="fb-h" className="font-semibold">Was this investigation helpful?</h2>
+    <section aria-labelledby="fb-h" className="rounded-lg bg-bg p-3">
+      <h3 id="fb-h" className="text-sm font-semibold">Was this helpful?</h3>
       <div className="mt-2 flex gap-2">
         {[true, false].map((v) => (
           <button key={String(v)} type="button" aria-pressed={helpful === v} onClick={() => setHelpful(v)}
-            className={`rounded-md border px-3 py-1.5 text-sm ${helpful === v ? "border-accent bg-accent text-accent-text" : "border-border"}`}>
+            className={`h-8 rounded-md px-3 text-sm font-semibold ${helpful === v ? "bg-accent-soft text-accent-strong shadow-[inset_0_0_0_1px_var(--primary-100)]" : "bg-surface text-text shadow-[inset_0_0_0_1px_var(--gray-30)]"}`}>
             {v ? "Helpful" : "Not helpful"}
           </button>
         ))}
@@ -48,9 +48,9 @@ export function Feedback({ investigationId }: { investigationId: string }) {
             {helpful ? "Anything to add? (optional)" : "What was wrong or missing? This becomes guidance for future investigations."}
           </label>
           <textarea id="fb-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} maxLength={2000}
-            className="mt-1 w-full rounded-md border border-border bg-bg p-2 text-sm" />
+            className="mt-1 w-full rounded-md border border-border bg-surface p-2 text-sm" />
           <div className="mt-2 flex items-center gap-2">
-            <button type="button" onClick={submit} disabled={state === "saving"} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-text">
+            <button type="button" onClick={submit} disabled={state === "saving"} className="inline-flex h-8 items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-text hover:bg-accent-hover">
               {state === "saving" ? "Saving…" : "Send feedback"}
             </button>
             {state === "error" && <span className="text-sm text-warning">Couldn&apos;t save. Try again.</span>}
@@ -69,7 +69,7 @@ export function CorrectFinding({ investigationId, findingId }: { investigationId
   if (state === "saved") return <p className="mt-2 text-xs text-retrieved">Correction saved. It will guide future investigations.</p>;
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-xs text-muted underline decoration-dotted hover:text-text">
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-xs text-link hover:underline">
         This is wrong
       </button>
     );
@@ -77,7 +77,7 @@ export function CorrectFinding({ investigationId, findingId }: { investigationId
     <div className="mt-2">
       <label htmlFor={`corr-${findingId}`} className="text-xs text-muted">What&apos;s correct?</label>
       <textarea id={`corr-${findingId}`} value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000}
-        className="mt-1 w-full rounded-md border border-border bg-bg p-2 text-sm" />
+        className="mt-1 w-full rounded-md border border-border bg-surface p-2 text-sm" />
       <div className="mt-1 flex gap-2">
         <button type="button" disabled={!text.trim() || state === "saving"}
           onClick={async () => {

@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Status
+**Direction change (Dec 1):** this tool is now **ATLAS**, built to replace the ATLAS prototype at Scoop, with real Scoop data to test on. It may grow into a broader product later. It uses the Scoop Design System colours.
+
 Phases 1 and 2 **done**: the Investigator, eval harness, feedback and confirmed writes, plus gaps and grounded article drafting. Everything runs on the scripted model (no Anthropic API connected, by your choice). Next: Phase 3 (mock Application Intelligence).
 
 ## Done
@@ -41,7 +43,17 @@ Phases 1 and 2 **done**: the Investigator, eval harness, feedback and confirmed 
 - **Phase 2c, injection cases:** a community help article with an instruction aimed at AI assistants (kb-117), and a ticket asking for another customer's setup (AFO-1212), each with a scripted investigation and eval cases, plus a leaking variant that must be blocked.
 - Checks: `npm run check` passes (180 tests); `next build` passes. In a headless browser: investigations, post → confirm → receipt, feedback, Settings, the gap dashboard, and draft → keep flagged claim → approve → send to help center → gap addressed all run end to end with no console errors, and none of the new pages scrolls sideways at phone width.
 
+- **ATLAS redesign** (after the pivot)
+  - Renamed to ATLAS, with the ATLAS mark and an "ATLAS by Scoop" footer (Scoop logos stored as clean SVGs in `public/brand/`).
+  - Scoop Design System tokens for light and dark (`src/app/globals.css`), Inter and Lato type, and a light/dark toggle that follows the system until changed (applied before first paint, remembered per browser).
+  - ATLAS layout: sticky 56px app bar with the current page name; tab bar (Ticket Investigator, Gaps, Settings); intro headings with info tooltips; lookup form as a card.
+  - Investigation is two panes: the **ticket pane** (live thread with Customer, Reply and Internal note tags, automated messages hidden, collapsible account details marked internal-only, sticky on desktop) and the **investigation pane** (outcome and confidence tags, summary, verify, "What this customer was told", findings, checklist, suggested reply, configuration, gaps, sources, feedback, footer note).
+  - ATLAS wording: "Clarification needed", "Escalation recommended", "Confidence: Moderate", expected wait times while running.
+  - Gaps, article review and Settings restyled with Scoop tabs, tags, buttons and cards. Every page fits a phone width (390px) with no sideways scrolling, and runs in a browser with no console errors.
+
 ## Next
+- **Questions waiting on you** (from the pivot): approval to use Scoop data; whether real tickets may pass through the development environment; hosting; whose Anthropic account and which read-only keys (Freshdesk, HubSpot, Grain, Notion); the order of work.
+- **Real connectors** for Scoop's stack (Freshdesk tickets and Help Center articles, HubSpot, Grain, the Notion inventory and feature requests), then connect the Anthropic API, then catch up with the prototype's features (follow-up conversation, screenshots, customer picker, Ask, Insights).
 - **Phase 3, mock Application Intelligence:** mock app data for scenarios C1–C6, REST routes, the config-driven mapping engine and adapter, account matching, scoped `app_*` tools, the configuration section, eval cases (including configuration-value and MCP-description injections), then the MCP transport (needs the MCP SDK, already approved).
 - **Phase 4, demo readiness:** empty and error states, a cost/time/rating report, hosted demo, scripted 10-minute run-through.
 - **When the API is connected:** wire `LLM_PROVIDER=anthropic` with refusal fallbacks and the Haiku secondary draft check, then tune prompts against the eval.

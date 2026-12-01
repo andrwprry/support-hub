@@ -17,8 +17,8 @@ export default function SettingsPage() {
   const actions = recentActions();
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <h1 className="text-lg font-semibold">Settings</h1>
+      <section className="rounded-xl border border-border bg-surface p-5">
+        <h1 className="text-2xl font-semibold leading-8">Settings</h1>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted">Model</dt>
           <dd>{isSimulated() ? "Simulated (scripted responses, no API connected)" : "Live model"}</dd>
@@ -29,7 +29,7 @@ export default function SettingsPage() {
         </dl>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
+      <section className="rounded-xl border border-border bg-surface p-5">
         <h2 className="font-semibold">Guidance from specialists</h2>
         <p className="mt-1 text-sm text-muted">
           Corrections and &quot;not helpful&quot; comments become guidance added to future investigations. Turn off anything that&apos;s wrong or out of date. The 20 most recent active items are used.
@@ -47,7 +47,7 @@ export default function SettingsPage() {
                 <form action={toggleGuidance}>
                   <input type="hidden" name="id" value={g.id} />
                   <input type="hidden" name="active" value={String(!g.active)} />
-                  <button className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs hover:border-accent">{g.active ? "Turn off" : "Turn on"}</button>
+                  <button className="shrink-0 inline-flex h-6 items-center whitespace-nowrap rounded-md bg-hover px-2 text-xs font-semibold text-text shadow-[inset_0_0_0_1px_var(--gray-30)] hover:bg-border-subtle">{g.active ? "Turn off" : "Turn on"}</button>
                 </form>
               </li>
             ))}
@@ -55,7 +55,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
+      <section className="rounded-xl border border-border bg-surface p-5">
         <h2 className="font-semibold">Actions log</h2>
         <p className="mt-1 text-sm text-muted">Every external write, confirmed by a person.</p>
         {actions.length === 0 ? (

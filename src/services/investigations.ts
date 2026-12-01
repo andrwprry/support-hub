@@ -6,7 +6,7 @@ import { and, desc, eq, sum } from "drizzle-orm";
 import { DEV_TENANT_ID } from "@/config/app";
 import { TENANT_SETTINGS } from "@/config/tenant";
 import { InvestigationResult } from "@/domain";
-import type { InvestigationResult as Result, TicketSummary } from "@/domain";
+import type { InvestigationResult as Result, Ticket, TicketSummary } from "@/domain";
 import { investigations, llmCalls, toolCalls } from "@/db/schema";
 import { newId } from "@/log/calllog";
 import { runInvestigation } from "@/ai/investigation/run";
@@ -29,6 +29,16 @@ export interface InvestigationView {
   simulated: boolean;
   progress: { tool: string; query: string | null; resultCount: number; status: string; calledAt: string }[];
   result: Result | null;
+}
+
+/** The ticket thread for the ticket pane, fetched live (thread content is never stored). */
+export async function getTicketThread(ticketId: string): Promise<Ticket | null> {
+  try {
+    const r = await runtime().wiring.readers.helpDesk.getTicket({ tenantId: DEV_TENANT_ID, ticketId, accountId: null });
+    return r.data;
+  } catch {
+    return null;
+  }
 }
 
 export async function listOpenTickets(): Promise<TicketSummary[]> {

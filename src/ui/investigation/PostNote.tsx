@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { DraftFlag } from "@/domain";
 import { IconWarn } from "./icons";
+import { btn } from "../buttons";
 
 interface Preview {
   id: string;
@@ -66,7 +67,7 @@ export function PostNote({ investigationId, body }: { investigationId: string; b
   if (state.step === "preview" && state.preview.content.body !== body.trim()) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={preview} className="rounded-md border border-border px-3 py-1.5 text-sm hover:border-accent">Post as private note…</button>
+        <button type="button" onClick={preview} className={btn("outlined")}>Post as private note…</button>
         <span className="text-xs text-muted">The draft changed, so the earlier preview was discarded.</span>
       </div>
     );
@@ -77,10 +78,10 @@ export function PostNote({ investigationId, body }: { investigationId: string; b
     const blocking = p.content.flags.filter((f) => f.severity === "block");
     const canPost = !state.posting && (blocking.length === 0 || state.acknowledged);
     return (
-      <div className="rounded-md border-2 border-accent bg-bg p-3" role="dialog" aria-label="Confirm private note">
+      <div className="rounded-lg border border-accent bg-accent-soft/40 p-3" role="dialog" aria-label="Confirm private note">
         <p className="text-sm font-semibold">Confirm: {p.destination}</p>
         <p className="mt-0.5 text-xs text-muted">This exact text will be posted. Customers can&apos;t see private notes.</p>
-        <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded border border-border bg-surface p-2 font-sans text-sm">{p.content.body}</pre>
+        <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-sans text-sm">{p.content.body}</pre>
         {p.content.flags.length > 0 && (
           <ul className="mt-2 space-y-1">
             {p.content.flags.map((f, i) => (
@@ -101,9 +102,9 @@ export function PostNote({ investigationId, body }: { investigationId: string; b
           </label>
         )}
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={() => setState({ step: "idle" })} className="rounded-md border border-border px-3 py-1.5 text-sm">Cancel</button>
+          <button type="button" onClick={() => setState({ step: "idle" })} className={btn("secondary")}>Cancel</button>
           <button type="button" disabled={!canPost} onClick={() => commit(state)}
-            className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-text disabled:opacity-50">
+            className={btn("primary")}>
             {state.posting ? "Posting…" : `Post private note to ${p.content.ticketId}`}
           </button>
         </div>
@@ -114,7 +115,7 @@ export function PostNote({ investigationId, body }: { investigationId: string; b
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={preview} disabled={state.step === "loading" || !body.trim()}
-        className="rounded-md border border-border px-3 py-1.5 text-sm hover:border-accent disabled:opacity-50">
+        className={btn("outlined")}>
         {state.step === "loading" ? "Checking…" : "Post as private note…"}
       </button>
       {state.step === "error" && <span className="text-sm text-warning">{state.message}</span>}

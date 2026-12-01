@@ -9,6 +9,7 @@ import { EvidenceLabel } from "../investigation/Findings";
 import { IconWarn } from "../investigation/icons";
 import { SimulatedBanner } from "../investigation/SimulatedBanner";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { Tag } from "../Tag";
 
 const KIND_LABEL: Record<BlockKind, string> = { heading: "Heading", paragraph: "Text", step: "Step", note: "Note" };
 const FLAG_TEXT = {
@@ -53,11 +54,11 @@ function ClaimRow({ c, kind, editable, onChange }: { c: ArticleClaim; kind: Bloc
       ))}
       {editable && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={() => onChange({ removed: !c.removed })} className="rounded-md border border-border px-2.5 py-1 text-xs hover:border-accent">
+          <button type="button" onClick={() => onChange({ removed: !c.removed })} className="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-hover px-2 text-xs font-semibold text-text shadow-[inset_0_0_0_1px_var(--gray-30)] hover:bg-border-subtle">
             {c.removed ? "Restore" : "Remove"}
           </button>
           {flagged && !c.removed && (
-            <button type="button" onClick={() => onChange({ acknowledged: !c.acknowledged })} className="rounded-md border border-border px-2.5 py-1 text-xs hover:border-accent">
+            <button type="button" onClick={() => onChange({ acknowledged: !c.acknowledged })} className="inline-flex h-6 items-center whitespace-nowrap rounded-md bg-hover px-2 text-xs font-semibold text-text shadow-[inset_0_0_0_1px_var(--gray-30)] hover:bg-border-subtle">
               {c.acknowledged ? "Undo keep" : "Keep it"}
             </button>
           )}
@@ -107,15 +108,15 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
       {view.simulated && <SimulatedBanner />}
       <div>
         {view.gapId && <Link href={`/gaps/${view.gapId}`} className="text-xs text-muted hover:text-text">← {view.gapTitle ?? "Gap"}</Link>}
-        <h1 className="mt-1 text-lg font-semibold">{d?.title ?? "Article draft"}</h1>
+        <h1 className="mt-1 text-2xl font-semibold leading-8">{d?.title ?? "Article draft"}</h1>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
           <span>{d ? (d.mode === "edit" ? `Edit to "${d.targetArticle?.title}"` : "New article") : ""}</span>
-          <span className="rounded-md border border-border px-2 py-0.5 text-xs">{STATUS_LABEL[view.status]}</span>
+          <Tag tone={view.status === "published" ? "green" : view.status === "failed" ? "red" : view.status === "approved" ? "blue" : "gray"}>{STATUS_LABEL[view.status]}</Tag>
         </div>
       </div>
 
       {view.status === "drafting" && (
-        <section className="rounded-lg border border-border bg-surface p-4" aria-live="polite">
+        <section className="rounded-xl border border-border bg-surface p-4" aria-live="polite">
           <h2 className="font-semibold">Drafting…</h2>
           <ol className="mt-2 space-y-1 text-sm">
             {view.progress.map((p, i) => <li key={i}>{TOOL_LABEL[p.tool] ?? p.tool} {p.query && <span className="text-muted">{p.query}</span>}</li>)}
@@ -126,7 +127,7 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
 
       {d && (
         <>
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="rounded-xl border border-border bg-surface p-4">
             <h2 className="font-semibold">What this draft does</h2>
             <p className="mt-1 text-sm">{d.summaryOfChanges}</p>
             <p className="mt-2 text-xs text-muted">
@@ -147,10 +148,10 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
             </section>
           )}
 
-          <nav aria-label="Draft views" className="flex gap-1">
+          <nav aria-label="Draft views" className="flex border-b border-border">
             {(["claims", "preview", ...(view.diff ? ["changes"] as const : [])] as const).map((t) => (
               <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
-                className={`rounded-md px-3 py-1.5 text-sm ${tab === t ? "bg-accent text-accent-text" : "border border-border text-muted hover:text-text"}`}>
+                className={`-mb-px border-b-2 px-3.5 py-2 text-sm ${tab === t ? "border-accent font-bold text-text" : "border-transparent font-medium text-muted hover:text-text"}`}>
                 {t === "claims" ? "Review claims" : t === "preview" ? "Preview" : "Changes"}
               </button>
             ))}
@@ -164,9 +165,9 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
               )))}
             </ul>
           )}
-          {tab === "preview" && <section className="rounded-lg border border-border bg-surface p-5"><MarkdownPreview markdown={d.markdown} /></section>}
+          {tab === "preview" && <section className="rounded-xl border border-border bg-surface p-5"><MarkdownPreview markdown={d.markdown} /></section>}
           {tab === "changes" && view.diff && (
-            <section className="overflow-x-auto rounded-lg border border-border bg-surface p-2 font-mono text-xs leading-relaxed">
+            <section className="overflow-x-auto rounded-xl border border-border bg-surface p-2 font-mono text-xs leading-relaxed">
               {view.diff.map((part, i) => part.value.replace(/\n$/, "").split("\n").map((line, j) => (
                 <div key={`${i}-${j}`} className={`whitespace-pre-wrap px-2 ${part.added ? "border-l-2 border-retrieved text-retrieved" : part.removed ? "border-l-2 border-warning text-warning line-through" : "text-muted"}`}>
                   <span aria-hidden className="mr-2 select-none">{part.added ? "+" : part.removed ? "−" : " "}</span>
@@ -176,13 +177,13 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
             </section>
           )}
 
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="rounded-xl border border-border bg-surface p-4">
             {error && <p className="mb-2 text-sm text-warning">{error}</p>}
             {view.status === "draft" && (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-muted">{view.blockers.length ? "Resolve the items above to approve." : "Every flagged claim is resolved."}</p>
                 <button type="button" disabled={view.blockers.length > 0 || blockingText.length > 0} onClick={() => run(() => post<DraftView>(`/api/articles/${view.id}/approve`))}
-                  className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-text disabled:opacity-50">Approve draft</button>
+                  className="inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-accent px-3 text-sm font-semibold text-accent-text hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-hover disabled:text-subtle">Approve draft</button>
               </div>
             )}
             {view.status === "approved" && publish.step === "idle" && (
@@ -191,11 +192,11 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
                 <button type="button" onClick={() => run(async () => {
                   const p = await post<{ id: string; destination: string; content: { body: string } }>(`/api/articles/${view.id}/publish-preview`);
                   setPublish({ step: "preview", preview: p, markAddressed: true, busy: false });
-                })} className="rounded-md border border-border px-3 py-1.5 text-sm hover:border-accent">Send to help center…</button>
+                })} className="inline-flex h-8 items-center whitespace-nowrap rounded-md bg-hover px-3 text-sm font-semibold text-text shadow-[inset_0_0_0_1px_var(--gray-30)] hover:bg-border-subtle">Send to help center…</button>
               </div>
             )}
             {publish.step === "preview" && (
-              <div className="rounded-md border-2 border-accent bg-bg p-3" role="dialog" aria-label="Confirm help center draft">
+              <div className="rounded-lg border border-accent bg-accent-soft/40 p-3" role="dialog" aria-label="Confirm help center draft">
                 <p className="text-sm font-semibold">Confirm: {publish.preview.destination}</p>
                 <p className="mt-0.5 text-xs text-muted">It arrives as a draft. Publishing it to customers still happens in the help center.</p>
                 <label className="mt-2 flex items-center gap-2 text-sm">
@@ -203,7 +204,7 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
                   Mark the gap as addressed
                 </label>
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
-                  <button type="button" onClick={() => setPublish({ step: "idle" })} className="rounded-md border border-border px-3 py-1.5 text-sm">Cancel</button>
+                  <button type="button" onClick={() => setPublish({ step: "idle" })} className="inline-flex h-8 items-center whitespace-nowrap rounded-md bg-hover px-3 text-sm font-semibold text-text shadow-[inset_0_0_0_1px_var(--gray-30)] hover:bg-border-subtle">Cancel</button>
                   <button type="button" disabled={publish.busy} onClick={() => run(async () => {
                     setPublish({ ...publish, busy: true });
                     try {
@@ -215,7 +216,7 @@ export function ArticleReview({ initial }: { initial: DraftView }) {
                       setPublish({ step: "idle" });
                       throw e;
                     }
-                  })} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-text disabled:opacity-50">
+                  })} className="inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-accent px-3 text-sm font-semibold text-accent-text hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-hover disabled:text-subtle">
                     {publish.busy ? "Sending…" : d.mode === "edit" ? "Send update draft to help center" : "Create draft in help center"}
                   </button>
                 </div>
