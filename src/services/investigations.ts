@@ -12,6 +12,7 @@ import { newId } from "@/log/calllog";
 import { runInvestigation } from "@/ai/investigation/run";
 import { INVESTIGATION_PROMPT_VERSION } from "@/ai/prompts";
 import { activeGuidanceTexts } from "./feedback";
+import { captureFromInvestigation } from "./gaps";
 import { runtime } from "./runtime";
 
 export type FirstAction = "copied_draft" | "posted_note" | "escalated" | "dismissed";
@@ -75,8 +76,13 @@ export async function runStoredInvestigation(id: string): Promise<void> {
       { tenantId: row.tenantId, investigationId: id, ticketId: row.ticketId, extraContext: row.extraContext ?? undefined, guidance: activeGuidanceTexts() },
       { llm: rt.llm, readers: rt.wiring.readers, crmLookup: rt.wiring.crmLookup, log: rt.log, tenant: TENANT_SETTINGS, simulated: rt.simulated },
     );
-    if (outcome.status === "completed")
+    if (outcome.status === "completed") {
       finish({ status: "completed", accountId: outcome.accountId, result: outcome.result, outcome: outcome.result.outcome, confidence: outcome.result.confidence });
+      captureFromInvestigation({
+        investigationId: id, ticketId: row.ticketId, ticketSubject: outcome.result.context.ticket.subject,
+        accountId: outcome.accountId, candidates: outcome.result.gapCandidates,
+      });
+    }
     else finish({ status: "failed", accountId: outcome.accountId, result: { error: outcome.reason } });
   } catch (e) {
     const reason = e instanceof Error && e.name === "NotFoundError" ? `Ticket ${row.ticketId} wasn't found.` : "The investigation failed unexpectedly.";

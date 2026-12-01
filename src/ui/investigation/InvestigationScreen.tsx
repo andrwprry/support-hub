@@ -195,7 +195,7 @@ export function InvestigationScreen({ initial }: { initial: InvestigationView })
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-xs text-muted">The gap dashboard arrives in Phase 2.</p>
+                <p className="mt-2 text-xs text-muted">Added to the <Link href="/gaps" className="underline decoration-dotted">gap dashboard</Link>, merged with matching gaps.</p>
               </section>
             )}
             <p className="text-xs text-muted">

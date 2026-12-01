@@ -17,11 +17,13 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "check": "npm run typecheck && npm run lint && npm test",
-    "eval": "tsx eval/run.ts"
+    "eval": "tsx eval/run.ts",
+    "demo:seed": "tsx scripts/demo-seed.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
     "better-sqlite3": "13.2.0",
+    "diff": "9.0.0",
     "drizzle-orm": "0.45.4",
     "next": "16.4.6",
     "react": "19.3.1",
