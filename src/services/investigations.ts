@@ -11,6 +11,7 @@ import { investigations, llmCalls, toolCalls } from "@/db/schema";
 import { newId } from "@/log/calllog";
 import { runInvestigation } from "@/ai/investigation/run";
 import { INVESTIGATION_PROMPT_VERSION } from "@/ai/prompts";
+import { activeGuidanceTexts } from "./feedback";
 import { runtime } from "./runtime";
 
 export type FirstAction = "copied_draft" | "posted_note" | "escalated" | "dismissed";
@@ -71,7 +72,7 @@ export async function runStoredInvestigation(id: string): Promise<void> {
   };
   try {
     const outcome = await runInvestigation(
-      { tenantId: row.tenantId, investigationId: id, ticketId: row.ticketId, extraContext: row.extraContext ?? undefined },
+      { tenantId: row.tenantId, investigationId: id, ticketId: row.ticketId, extraContext: row.extraContext ?? undefined, guidance: activeGuidanceTexts() },
       { llm: rt.llm, readers: rt.wiring.readers, crmLookup: rt.wiring.crmLookup, log: rt.log, tenant: TENANT_SETTINGS, simulated: rt.simulated },
     );
     if (outcome.status === "completed")

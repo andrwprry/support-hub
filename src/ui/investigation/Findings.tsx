@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Finding } from "@/domain";
 import { relativeTime } from "../format";
+import { CorrectFinding } from "./Feedback";
 import { IconInferred, IconSource, IconWarn } from "./icons";
 
 export function EvidenceLabel({ type }: { type: Finding["evidenceType"] }) {
@@ -22,7 +23,7 @@ const DOWNGRADE: Partial<Record<Finding["citationStatus"], string>> = {
   quote_not_found: "The quoted text wasn't found in the cited source, so this is shown as an interpretation.",
 };
 
-export function FindingCard({ f }: { f: Finding }) {
+export function FindingCard({ f, investigationId }: { f: Finding; investigationId: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const warning = DOWNGRADE[f.citationStatus];
   return (
@@ -65,6 +66,7 @@ export function FindingCard({ f }: { f: Finding }) {
           </div>
         );
       })()}
+      <CorrectFinding investigationId={investigationId} findingId={f.id} />
     </li>
   );
 }

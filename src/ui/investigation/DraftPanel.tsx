@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { DraftFlag, Finding } from "@/domain";
 import { IconWarn } from "./icons";
+import { PostNote } from "./PostNote";
 
 export function DraftPanel({ investigationId, draft, flags, findings }: {
   investigationId: string;
@@ -49,7 +50,7 @@ export function DraftPanel({ investigationId, draft, flags, findings }: {
             const f = findings.find((x) => x.id === id);
             return <a key={id} href={`#finding-${id}`} className={`mr-1 font-mono underline decoration-dotted ${f?.evidenceType === "inferred" ? "text-inferred" : ""}`}>{id}</a>;
           })}
-          {edited && <span className="ml-2">· Edited: checks ran on the original draft.</span>}
+          {edited && <span className="ml-2">· Edited: checks run again when you post.</span>}
         </p>
         <div className="flex items-center gap-2">
           {blocking.length > 0 && <span className="text-xs text-warning">Fix {blocking.length} flagged issue{blocking.length > 1 ? "s" : ""} before sending</span>}
@@ -57,6 +58,9 @@ export function DraftPanel({ investigationId, draft, flags, findings }: {
             {copied ? "Copied" : "Copy draft"}
           </button>
         </div>
+      </div>
+      <div className="mt-3 border-t border-border pt-3">
+        <PostNote investigationId={investigationId} body={body} />
       </div>
     </section>
   );

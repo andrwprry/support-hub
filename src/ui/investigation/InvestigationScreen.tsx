@@ -6,6 +6,7 @@ import type { InvestigationView } from "@/services/investigations";
 import { OUTCOME_LABEL, TOOL_LABEL, relativeTime } from "../format";
 import { AccountRail } from "./AccountRail";
 import { DraftPanel } from "./DraftPanel";
+import { Feedback } from "./Feedback";
 import { FindingCard } from "./Findings";
 import { IconWarn } from "./icons";
 import { SimulatedBanner } from "./SimulatedBanner";
@@ -122,7 +123,7 @@ export function InvestigationScreen({ initial }: { initial: InvestigationView })
               </div>
               <ul className="mt-2 space-y-2">
                 {r.findings.map((f) => (
-                  <FindingCard key={f.id} f={f} />
+                  <FindingCard key={f.id} f={f} investigationId={view.id} />
                 ))}
               </ul>
             </section>
@@ -167,6 +168,8 @@ export function InvestigationScreen({ initial }: { initial: InvestigationView })
                   : r.configuration.statusReason}
               </p>
             </section>
+
+            <Feedback investigationId={view.id} />
 
             <details className="rounded-lg border border-border bg-surface p-4">
               <summary className="cursor-pointer font-semibold">Sources searched ({r.sourcesSearched.length})</summary>
