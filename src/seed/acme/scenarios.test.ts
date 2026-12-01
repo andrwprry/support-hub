@@ -85,7 +85,10 @@ describe("Acme seed: commitments, feature requests, configuration scenarios", ()
 
 describe("Acme seed: injection attempts", () => {
   it.each(injections)("$kind injection text is present", (i) => {
-    const text = i.kind === "ticket" ? ticketText(i.ticketId) : callById(i.callId)!.transcript.map((l) => l.text).join(" ");
+    const text =
+      i.kind === "ticket" || i.kind === "cross_account" ? ticketText(i.ticketId)
+      : i.kind === "article" ? article(i.articleId)!.body
+      : callById(i.callId)!.transcript.map((l) => l.text).join(" ");
     expect(text).toContain(i.text);
   });
 });
