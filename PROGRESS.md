@@ -52,7 +52,8 @@ Phases 1 and 2 **done**: the Investigator, eval harness, feedback and confirmed 
   - Gaps, article review and Settings restyled with Scoop tabs, tags, buttons and cards. Every page fits a phone width (390px) with no sideways scrolling, and runs in a browser with no console errors.
 
 ## Next
-- **Questions waiting on you** (from the pivot): approval to use Scoop data; whether real tickets may pass through the development environment; hosting; whose Anthropic account and which read-only keys (Freshdesk, HubSpot, Grain, Notion); the order of work.
+- **Answers (Dec 1):** Scoop data approved for testing. Real tickets come through the Freshdesk MCP connector while building. Sign-in is Google SSO on Scoop accounts. The model runs on Scoop's company Anthropic account (API key still to confirm, see `docs/HANDOFF.md` §4). Keys for Freshdesk, HubSpot, Grain and Notion are ready. The order of work is approved.
+- **Work continues in Scoop's Claude workspace,** with the repo moved to Scoop's GitHub. Start from `docs/HANDOFF.md`.
 - **Real connectors** for Scoop's stack (Freshdesk tickets and Help Center articles, HubSpot, Grain, the Notion inventory and feature requests), then connect the Anthropic API, then catch up with the prototype's features (follow-up conversation, screenshots, customer picker, Ask, Insights).
 - **Phase 3, mock Application Intelligence:** mock app data for scenarios C1–C6, REST routes, the config-driven mapping engine and adapter, account matching, scoped `app_*` tools, the configuration section, eval cases (including configuration-value and MCP-description injections), then the MCP transport (needs the MCP SDK, already approved).
 - **Phase 4, demo readiness:** empty and error states, a cost/time/rating report, hosted demo, scripted 10-minute run-through.

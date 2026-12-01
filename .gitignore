@@ -9,3 +9,4 @@ data/*.db
 data/*.db-*
 coverage/
 eval/reports/
+eval/private/
